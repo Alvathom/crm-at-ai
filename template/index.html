@@ -363,6 +363,9 @@ img,video{-webkit-user-drag:none;user-select:none}
 .jvmini{width:66px;height:66px;font-size:12px;letter-spacing:.08em;box-shadow:0 0 0 4px rgba(226,189,104,.4),0 10px 24px -8px rgba(13,31,74,.6)}
 .jvfst{max-width:220px;background:var(--navy);color:#fff;font:700 12px Montserrat,sans-serif;padding:6px 10px;border-radius:999px;cursor:pointer}.jvfst:empty{display:none}
 .jvtoast{width:min(86vw,340px);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 18px 40px -18px rgba(13,31,74,.45);display:grid;gap:10px}.jvtoast p{margin:0;font-size:14px;line-height:1.45}.jvtoast div{display:flex;gap:8px;justify-content:flex-end}
+.dsh{margin:18px 0 8px;font-size:15px;color:var(--navy)}#dash .kpis{margin-top:0}
+.rkw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}.rk{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}.rk th,.rk td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line)}.rk th{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}.rk td:not(:first-child),.rk th:not(:first-child){text-align:right}.rk tr:last-child td{border-bottom:0}
+.tecbox{border:1px dashed var(--line);border-radius:12px;padding:8px 12px}.tecbox summary{cursor:pointer;font-weight:700;font-size:14px}.tecbox[open]{display:grid;gap:12px}
 body.noai [data-tab=tAss],body.noai #tabJur,body.noai #jvFab,body.noai #consLinkBox,body.noai .docai,body.noai #lgReset.hide2{display:none!important}
 .help details{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px}.help summary{cursor:pointer;padding:16px 18px;font-weight:800;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center}.help summary::after{content:"+";font-size:24px;color:var(--gold2)}.help details[open] summary::after{content:"–"}.help .hb{padding:0 18px 16px}.help ol{margin:0;padding-left:22px;display:grid;gap:8px}.help .tagm{font-size:11px;background:var(--navy);color:#e2bd68;border-radius:999px;padding:3px 9px;margin-left:8px;vertical-align:middle}
 @media(max-width:900px){.app{grid-template-columns:1fr}.side{position:fixed;left:0;top:0;bottom:0;width:min(300px,86vw);z-index:50;transform:translateX(-105%);transition:transform .25s}.side.open{transform:none}.sclose{display:block}.hamb{display:inline-flex}}.tabs button[aria-selected=true]{background:var(--navy);color:#fff}
@@ -463,6 +466,7 @@ dialog{border:0;border-radius:22px;padding:0;width:min(680px,94vw);background:va
     <div class="alert hide" id="staleBar"><b id="staleTxt"></b><button class="btn navy sm" id="staleOpen">Ver imóveis parados</button><button class="kb" id="staleX" aria-label="Dispensar aviso">×</button></div>
     <div id="tResumo">
       <div class="kpis" id="kpis" style="margin-top:0"></div>
+      <div id="dash"></div>
       <div class="qacts"><button class="btn sm" data-go="newLead">+ Novo lead</button><button class="btn navy sm" data-go="newImv">+ Cadastrar imóvel</button><button class="btn ghost sm" data-go="newCap">+ Nova captação</button></div>
       <div class="rgrid">
         <div class="scard"><h3>Agenda de hoje</h3><p class="meta" style="margin:0">Retornos e visitas marcados para hoje ou atrasados.</p><div id="rsAgenda" class="rlist"></div></div>
@@ -616,6 +620,7 @@ dialog{border:0;border-radius:22px;padding:0;width:min(680px,94vw);background:va
       <details><summary>2. Resumo do dia</summary><div class="hb"><ol>
         <li><b>Números do topo:</b> leads no funil, negócios fechados, imóveis ativos e imóveis parados há 14 dias ou mais.</li>
         <li><b>Agenda de hoje:</b> retornos e visitas marcados para hoje ou atrasados. Toque em Abrir para ver o lead.</li>
+        <li><b>Painel de indicadores:</b> estoque (imóveis e VGV em carteira, captações do mês), desempenho do mês (VGV vendido, unidades, VGC e ticket médio), locação (vacância, inadimplência e repasses pendentes) e o ranking por corretor (só o master vê). Para o VGV vendido, preencha no lead o <b>Valor do negócio fechado</b>.</li>
         <li><b>Leads esperando resposta:</b> leads novos há mais de 1 hora sem contato. Responda esses primeiro.</li>
         <li><b>Captações em atenção:</b> autorizações que vencem em até 15 dias e retornos combinados com proprietários.</li>
         <li>Os botões <b>+ Novo lead</b>, <b>+ Cadastrar imóvel</b> e <b>+ Nova captação</b> são atalhos para cadastrar sem trocar de área.</li>
@@ -716,6 +721,7 @@ dialog{border:0;border-radius:22px;padding:0;width:min(680px,94vw);background:va
   <div class="two"><label>Interesse<select id="lInt"><option>Comprar</option><option>Alugar</option><option>Minha Casa Minha Vida</option><option>Vender meu imóvel</option><option>Colocar para alugar</option></select></label><label>Origem<select id="lOrig"></select></label></div>
   <div class="two"><label>Etapa<select id="lStatus"></select></label><label>Temperatura<select id="lTemp"><option value="Quente">Quente (pronto para fechar)</option><option value="Morno">Morno (pesquisando)</option><option value="Frio">Frio (longo prazo)</option></select></label></div>
   <div class="two"><label>Próximo contato ou data da visita<input id="lProx" type="date"></label><label>Horário<input id="lHora" type="time" step="900"></label></div>
+  <label>Valor do negócio fechado (R$)<input id="lVf" inputmode="numeric" placeholder="Preencha quando fechar, ex.: 270000"></label>
   <div class="two"><label>Orçamento / valor<input id="lValor" placeholder="Ex.: até R$ 250 mil"></label><label>Imóvel de interesse<select id="lImv"><option value="">Nenhum específico</option></select></label></div>
   <label>Responsável<select id="lResp"></select></label>
   <label>Observações / perfil de busca<textarea id="lObs" rows="2"></textarea></label>
@@ -736,6 +742,11 @@ dialog{border:0;border-radius:22px;padding:0;width:min(680px,94vw);background:va
   <p class="note" style="margin:-6px 0 0">Endereço, CEP e coordenadas são exigidos pelos portais e pelo catálogo da Meta. No site aparece só o bairro. No Google Maps, toque e segure no prédio e copie os dois números.</p>
   <div class="two"><label>Preço (R$)<input id="iPreco" inputmode="numeric" placeholder="250000"></label><label>Área (m²)<input id="iArea" inputmode="numeric"></label></div>
   <div class="two"><label>Dormitórios<input id="iQ" type="number" min="0"></label><label>Vagas<input id="iV" type="number" min="0"></label></div>
+  <div class="two"><label>Área total (m²)<input id="iAreat" inputmode="numeric"></label><label>Suítes<input id="iSuites" type="number" min="0"></label></div>
+  <div class="two"><label>Andar<input id="iAndar" placeholder="Ex.: 5º, térreo"></label><label>Ano de construção<input id="iAno" inputmode="numeric" placeholder="2018"></label></div>
+  <details class="tecbox"><summary>Dados técnicos e do proprietário (não aparecem no site)</summary>
+  <div class="two"><label>Matrícula nº<input id="iMatr"></label><label>Cartório de Registro<input id="iCart" placeholder="Ex.: CRI de Osasco"></label></div>
+  <label>Proprietário(a)<input id="iProp"></label></details>
   <div class="two"><label>Banheiros<input id="iB" type="number" min="0"></label><label>Situação<select id="iSit"><option>Disponível</option><option>Reservado</option><option>Vendido/Alugado</option></select></label></div>
   <div class="two"><label>Data da última visita<input id="iVis" type="date"></label><label style="display:flex;gap:10px;align-items:center;align-self:end;min-height:46px"><input id="iMc" type="checkbox" style="width:22px;min-height:22px"> Aceita Minha Casa Minha Vida</label></div>
   <label>Diferenciais e lazer (separados por vírgula)<input id="iAmen" placeholder="Ex.: Piscina, Academia, Varanda, Aceita carro"></label>
@@ -1050,7 +1061,7 @@ $$('.snav button').forEach(b=>b.addEventListener('click',()=>{$$('.snav button')
 $('#hamb').addEventListener('click',()=>sideOpen(true));$('#sClose').addEventListener('click',()=>sideOpen(false));$('#scrim').addEventListener('click',()=>sideOpen(false));
 $('#tResumo').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){$('#'+g.dataset.go).click();return}const b=e.target.closest('button');if(!b)return;if(b.dataset.edit)openLead(leads.find(l=>l.id===b.dataset.edit));if(b.dataset.cedit)openCap(caps.find(c=>c.id===b.dataset.cedit))});
 $('#tAjuda').addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g)$('[data-tab='+g.dataset.goto+']').click()});
-function renderResumo(){if(!ME())return;const td=today(),L=myLeads().filter(l=>!['fechado','perdido'].includes(l.status));
+function renderResumo(){if(!ME())return;try{renderDash()}catch(e){}const td=today(),L=myLeads().filter(l=>!['fechado','perdido'].includes(l.status));
   const ag=L.filter(l=>l.prox&&l.prox<=td).sort((a,b)=>((a.prox+(a.hora||''))>(b.prox+(b.hora||''))?1:-1));
   const it=(t,sub,btn)=>`<div class="it"><span><b>${t}</b><br><span class="meta">${sub}</span></span>${btn}</div>`;
   $('#rsAgenda').innerHTML=ag.length?ag.map(l=>it(esc(l.nome),`${l.status==='visita'?'Visita':'Retorno'} ${l.prox<td?'atrasado desde '+fdate(l.prox):'hoje'}${l.hora?' às '+esc(l.hora):''}`,`<button class="btn ghost sm" data-edit="${esc(l.id)}">Abrir</button>`)).join(''):'<p class="meta" style="margin:0;color:#1f5f2a;font-weight:600">Nada marcado para hoje.</p>';
@@ -1161,7 +1172,7 @@ async function markContact(l,txt){if(!l||l.prim)return;try{await db.collection('
 const respTimer=setInterval(()=>{if(ME()&&!$('#crm').classList.contains('hide'))renderLeads()},60000);
 $('#respBtn').addEventListener('click',()=>{onlyNoResp=!onlyNoResp;$('#respBtn').textContent=onlyNoResp?'Ver todos os leads':'Ver leads sem resposta';$('[data-tab=tFunil]').click();renderLeads()});
 async function moveLead(id,s){const l=leads.find(x=>x.id===id);if(!l||l.status===s)return;
-  try{const up={status:s,atual:new Date().toISOString(),hist:[...(l.hist||[]),note('etapa alterada para '+stOf(s)[1])]};if(!l.prim&&s!=='novo')up.prim=up.atual;await db.collection('leads').doc(id).update(up)}catch(err){flash('Não foi possível mover o lead.')}}
+  try{const up={status:s,atual:new Date().toISOString(),hist:[...(l.hist||[]),note('etapa alterada para '+stOf(s)[1])]};if(!l.prim&&s!=='novo')up.prim=up.atual;if(s==='fechado'&&!l.fechadoEm)up.fechadoEm=up.atual;await db.collection('leads').doc(id).update(up)}catch(err){flash('Não foi possível mover o lead.')}}
 $('#board').addEventListener('click',async e=>{const w=e.target.closest('[data-walead]');if(w){markContact(leads.find(l=>l.id===w.dataset.walead),'chamou o cliente no WhatsApp');return}const b=e.target.closest('button');if(!b)return;
   if(b.dataset.mv)moveLead(b.dataset.mv,b.dataset.to);
   if(b.dataset.edit)openLead(leads.find(l=>l.id===b.dataset.edit));
@@ -1176,7 +1187,7 @@ $('#board').addEventListener('drop',e=>{const c=e.target.closest('.col');if(c&&d
 $('#prioBtn').addEventListener('click',()=>{prio=!prio;$('#prioBtn').textContent=prio?'Ordenar por data de retorno':'Organizar por prioridade';renderLeads()});
 $('#lostBtn').addEventListener('click',()=>{showLost=!showLost;$('#lostBtn').textContent=showLost?'Esconder perdidos':'Mostrar perdidos';renderLeads()});
 $('#newLead').addEventListener('click',()=>openLead(null));
-const F=['Nome','Tel','Email','Bairro','Int','Orig','Status','Temp','Prox','Hora','Valor','Imv','Resp','Obs'],K=['nome','tel','email','bairro','int','orig','status','temp','prox','hora','valor','imv','resp','obs'];
+const F=['Nome','Tel','Email','Bairro','Int','Orig','Status','Temp','Prox','Hora','Valor','Vf','Imv','Resp','Obs'],K=['nome','tel','email','bairro','int','orig','status','temp','prox','hora','valor','vf','imv','resp','obs'];
 function histHtml(h){return (h||[]).slice().reverse().map(x=>`<div>${esc(x.x)}<small>${new Date(x.t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</small></div>`).join('')||'<div>Sem registros.</div>'}
 function openLead(l){
   editLead=l;$('#dLeadT').textContent=l?l.nome:'Novo lead';
@@ -1189,7 +1200,7 @@ $('#addNota').addEventListener('click',async()=>{const x=$('#lNota').value.trim(
   try{const up={hist:h};if(!editLead.prim)up.prim=new Date().toISOString();await db.collection('leads').doc(editLead.id).update(up);editLead={...editLead,...up};$('#lHist').innerHTML=histHtml(h);$('#lNota').value=''}catch(e){flash('Não foi possível registrar.')}});
 $('#fLead').addEventListener('submit',async e=>{
   e.preventDefault();if(!$('#lNome').value.trim()){$('#lNome').focus();return}
-  const o={},now=new Date().toISOString();F.forEach((f,i)=>o[K[i]]=$('#l'+f).value.trim());o.atual=now;
+  const o={},now=new Date().toISOString();F.forEach((f,i)=>o[K[i]]=$('#l'+f).value.trim());o.atual=now;if(o.status==='fechado'&&!(editLead&&editLead.fechadoEm))o.fechadoEm=now;
   if(!isMaster())o.resp=editLead?editLead.resp:ME().id;
   if(editLead&&!editLead.prim&&o.status!=='novo')o.prim=now;if(!editLead&&o.status!=='novo')o.prim=now;
   try{if(editLead){await db.collection('leads').doc(editLead.id).update(o)}else{await db.collection('leads').add({...o,criado:now,hist:[note('lead cadastrado')]})}$('#dLead').close()}catch(err){flash('Não foi possível salvar o lead.')}
@@ -1222,7 +1233,7 @@ $('#cart').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(b.dataset.limv){const p=imoveis.find(x=>x.id===b.dataset.limv);copyTxt(imvLink(p,isMaster()?'':ME().login),'Link do '+p.cod+' copiado. O cliente abre direto o imóvel'+(isMaster()?'.':', já com você como corretor.'))}
   if(b.dataset.dimv){const p=imoveis.find(x=>x.id===b.dataset.dimv);confirmDel('Excluir o imóvel '+(p.cod?p.cod+' · ':'')+p.tit+'?',()=>db.collection('imoveis').doc(p.id).delete().catch(()=>flash('Não foi possível excluir.')))}});
 $('#newImv').addEventListener('click',()=>openImv(null));
-const IF=['Cod','Resp','Tit','Fin','Tipo','Bairro','Cid','End','Cep','Cond','Iptu','Geo','Preco','Area','Q','V','B','Sit','Vis','Desc'],IK=['cod','resp','tit','fin','tipo','bairro','cid','end','cep','cond','iptu','geo','preco','area','q','v','b','sit','vis','desc'];
+const IF=['Cod','Resp','Tit','Fin','Tipo','Bairro','Cid','End','Cep','Cond','Iptu','Geo','Preco','Area','Q','V','B','Sit','Vis','Desc','Areat','Suites','Andar','Ano','Matr','Cart','Prop'],IK=['cod','resp','tit','fin','tipo','bairro','cid','end','cep','cond','iptu','geo','preco','area','q','v','b','sit','vis','desc','areat','suites','andar','ano','matr','cart','prop'];
 function nextCod(){const n=imoveis.map(p=>+(String(p.cod||'').match(/KG-(\d+)/)||[])[1]||0);return 'KG-'+(Math.max(100,...n)+1)}
 function respOptions(){const logins=new Map();equipe.filter(x=>x.papel!=='master').forEach(x=>logins.set(x.login,x.nome));Object.entries(pmap).forEach(([k,v])=>{if(!logins.has(k))logins.set(k,v.nome||k)});
   return '<option value="">Kelly Melo (CRECI 261224)</option>'+[...logins].map(([k,n])=>`<option value="${esc(k)}">${esc(pmap[k]?.nome||n)}${pmap[k]?.creci?' (CRECI '+esc(pmap[k].creci)+')':''}</option>`).join('')}
@@ -1522,14 +1533,14 @@ $('#pzCopy').addEventListener('click',async()=>{try{await navigator.clipboard.wr
 $('#leadPasta').addEventListener('click',()=>{const l=editLead;$('#dLead').close();openPasta(l)});
 
 /* ---------- contabilidade / financeiro ---------- */
-const FCAT={receita:['Comissão de venda','Comissão de locação','Taxa de administração de aluguel','Avaliação de imóvel','Outras receitas'],
-  despesa:['Anúncios e portais','Repasse de comissão ao corretor','Marketing e redes sociais','Aluguel do escritório','Contas (água, luz, internet, telefone)','Contador','Impostos e taxas','CRECI e anuidades','Transporte e combustível','Material e escritório','Outras despesas']};
+const FCAT={receita:['Comissão de venda','Comissão de locação','Aluguel recebido (administração)','Taxa de administração de aluguel','Avaliação de imóvel','Outras receitas'],
+  despesa:['Anúncios e portais','Repasse de comissão ao corretor','Repasse ao proprietário','Marketing e redes sociais','Aluguel do escritório','Contas (água, luz, internet, telefone)','Contador','Impostos e taxas','CRECI e anuidades','Transporte e combustível','Material e escritório','Outras despesas']};
 let fins=[],editFin=null;
 const ym=d=>String(d||'').slice(0,7);
 const num=v=>{if(typeof v==='number')return v;const t=String(v||'').replace(/[^\d,.-]/g,'');return Number(t.includes(',')?t.replace(/\./g,'').replace(',','.'):t)||0};
 const brl2=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const myFins=()=>{const m=ME();if(!m)return[];return isMaster()?fins:fins.filter(f=>f.resp===m.id&&f.cat==='Repasse de comissão ao corretor')};
-function renderFin(){if(!ME()||!$('#finList'))return;const mes=$('#finMes').value||today().slice(0,7);if(!$('#finMes').value)$('#finMes').value=mes;
+function renderFin(){if(!ME()||!$('#finList'))return;try{renderDash()}catch(e){}const mes=$('#finMes').value||today().slice(0,7);if(!$('#finMes').value)$('#finMes').value=mes;
   const mst=isMaster(),fl=$('#finF').value,all=myFins().filter(f=>ym(f.data)===mes);
   ['#finNew','#finCom','#finExp','#finCorBox','#consLinkBox','#agFin'].forEach(x=>$(x).classList.toggle('hide',!mst));
   if(!mst&&agCur==='fin')agSel('crm');$('#finIntro').textContent=mst?'Receitas, despesas e comissões da imobiliária, mês a mês. No fim do mês, exporte a planilha para a contadora.':'Suas comissões lançadas pela imobiliária, mês a mês.';
@@ -1741,6 +1752,32 @@ $('#jvToastOpen').addEventListener('click',jvOpenPanel);$('#jvToastX').addEventL
 $('#jvFabSt').addEventListener('click',jvOpenPanel);
 addEventListener('hashchange',jvFabSync);$$('.snav button').forEach(b=>b.addEventListener('click',()=>setTimeout(jvFabSync,0)));$$('.agc').forEach(b=>b.addEventListener('click',()=>setTimeout(jvFabSync,0)));
 jvSay('Olá! Eu sou o Java, o agente master da KEG Melo. Toque no círculo e fale comigo, ou ligue a escuta contínua e diga "Java" seguido do seu pedido. Eu consulto leads, imóveis, contratos, marketing e finanças e respondo em voz alta.');
+
+
+/* ---------- painel de indicadores (Resumo) ---------- */
+const brl0=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const vfOf=l=>{const v=Number(digits(l.vf||''))||0;if(v)return v;const p=imoveis.find(x=>x.cod===l.imv||x.id===l.imv);return p&&p.fin!=='Aluguel'?Number(p.preco)||0:0};
+const fechMes=l=>String(l.fechadoEm||l.atual||l.criado||'').slice(0,7);
+function renderDash(){const el=$('#dash');if(!el||!ME())return;const mes=today().slice(0,7),mst=isMaster(),me=ME();
+  const meuImv=p=>mst||p.resp===me.login,carteira=imoveis.filter(p=>p.sit!=='Vendido/Alugado'&&meuImv(p)),venda=carteira.filter(p=>p.fin!=='Aluguel');
+  const capMes=(typeof caps!=='undefined'?caps:[]).filter(c=>String(c.criado||'').slice(0,7)===mes&&(mst||c.capt===me.id)).length;
+  const fech=leads.filter(l=>l.status==='fechado'&&fechMes(l)===mes&&(mst||l.resp===me.id));
+  const vend=fech.filter(l=>!/Alugar|alugar/.test(l.int||'')),vgv=vend.reduce((a,l)=>a+vfOf(l),0);
+  const vgc=fins.filter(f=>f.tipo==='receita'&&/^Comissão de/.test(f.cat||'')&&ym(f.data)===mes&&(mst||f.resp===me.id)).reduce((a,f)=>a+num(f.valor),0);
+  const k=(v,t,c)=>`<div class="kpi ${c||''}"><b>${v}</b><span>${t}</span></div>`;
+  let h=`<h3 class="dsh">Visão geral do estoque</h3><div class="kpis">${k(carteira.length,'Imóveis em carteira')}${k(brl0(venda.reduce((a,p)=>a+(Number(p.preco)||0),0)),'VGV em carteira (venda)')}${k(capMes,'Captações no mês')}</div>
+  <h3 class="dsh">Desempenho do mês</h3><div class="kpis">${k(brl0(vgv),'VGV vendido','ok')}${k(vend.length,'Unidades vendidas')}${k(brl0(vgc),'VGC (comissões)','ok')}${k(vend.length?brl0(vgv/vend.length):'–','Ticket médio')}</div>`;
+  const alug=imoveis.filter(p=>p.fin==='Aluguel'&&meuImv(p));
+  if(alug.length||fins.some(f=>/Aluguel recebido|Repasse ao proprietário/.test(f.cat||''))){
+    const vag=alug.filter(p=>p.sit!=='Vendido/Alugado').length,td=today();
+    const alr=fins.filter(f=>f.cat==='Aluguel recebido (administração)'&&ym(f.data)===mes),venc=alr.filter(f=>f.st==='pend'&&f.data<td);
+    const rep=fins.filter(f=>f.cat==='Repasse ao proprietário'&&f.st==='pend');
+    h+=`<h3 class="dsh">Locação</h3><div class="kpis">${k(alug.length?Math.round(vag/alug.length*100)+'%':'–','Vacância ('+vag+' de '+alug.length+' vagos)',vag?'warn':'')}${k(alr.length?Math.round(venc.length/alr.length*100)+'%':'–','Inadimplência do mês ('+venc.length+' atrasado'+(venc.length===1?'':'s')+')',venc.length?'bad':'')}${k(brl0(rep.reduce((a,f)=>a+num(f.valor),0)),'Repasses pendentes aos proprietários',rep.length?'warn':'')}</div>`}
+  if(mst){const cor=equipe.filter(m=>m.ativo!==false&&!m.removido);
+    const rows=cor.map(m=>{const ci=imoveis.filter(p=>p.sit!=='Vendido/Alugado'&&(m.papel==='master'?!p.resp||p.resp===m.login:p.resp===m.login));const fv=leads.filter(l=>l.status==='fechado'&&fechMes(l)===mes&&(l.resp===m.id||(m.papel==='master'&&!l.resp))&&!/Alugar/.test(l.int||''));
+      return {n:m.nome,qi:ci.length,vc:ci.filter(p=>p.fin!=='Aluguel').reduce((a,p)=>a+(Number(p.preco)||0),0),vv:fv.reduce((a,l)=>a+vfOf(l),0),qv:fv.length}}).sort((a,b)=>b.vv-a.vv||b.vc-a.vc);
+    h+=`<h3 class="dsh">Ranking por corretor (mês)</h3><div class="rkw"><table class="rk"><thead><tr><th>Corretor</th><th>Imóveis na carteira</th><th>VGV da carteira</th><th>VGV vendido</th><th>Vendas</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td><b>${i+1}º</b> ${esc(r.n)}</td><td>${r.qi}</td><td>${brl0(r.vc)}</td><td>${brl0(r.vv)}</td><td>${r.qv}</td></tr>`).join('')}</tbody></table></div>`}
+  el.innerHTML=h}
 
 /* ---------- assistente com IA (Claude) ---------- */
 let sampleFn=null,conv=[],aiBusy=false,aiCtl=null;

@@ -89,6 +89,12 @@ create policy docs_update on public.docs for update using (crm_is_member(tenant)
 drop policy if exists docs_delete on public.docs;
 create policy docs_delete on public.docs for delete using (crm_is_member(tenant));
 
+-- permissões da API (projetos novos do Supabase não liberam sozinhos)
+grant usage on schema public to anon, authenticated;
+grant select on public.docs to anon, authenticated;
+grant insert, update, delete on public.docs to authenticated;
+grant select on public.members to authenticated;
+
 -- atualizações em tempo real
 do $$ begin
   alter publication supabase_realtime add table public.docs;

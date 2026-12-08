@@ -2074,7 +2074,7 @@ renderProps();
   db.collection('imoveis').orderBy('criado','desc').onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(tm);imoveis=s.docs.map(d=>({id:d.id,...d.data()}));renderProps();renderLeads();renderStale();renderCaps();openByCode()},()=>clearTimeout(tm));
   db.collection('perfis').onSnapshot(s=>{pmap=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));renderProps();renderTeam()},()=>{});
   if(isEd){
-    db.collection('equipe').onSnapshot(s=>{equipe=s.docs.map(d=>({id:d.id,...d.data()}));eqLoaded=true;if(sess&&!ME())setSess(null);renderCRM()},()=>{eqLoaded=true;flash('Não foi possível carregar a equipe.')});
+    db.collection('equipe').onSnapshot(s=>{equipe=s.docs.map(d=>({id:d.id,...d.data()}));eqLoaded=true;if(sess&&!ME())setSess(null);renderCRM()},()=>{eqLoaded=true;renderCRM();flash('Não foi possível conectar ao banco. Verifique a instalação.')});
     db.collection('leads').orderBy('criado','desc').onSnapshot(s=>{leads=s.docs.map(d=>({id:d.id,...d.data()}));renderLeads();renderTeam()},()=>flash('Não foi possível carregar os leads.'));
     db.collection('leis').orderBy('criado','desc').onSnapshot(s=>{leisDb=s.docs.map(d=>({id:d.id,...d.data()}));renderLeis()},()=>{});
     db.collection('financeiro').orderBy('criado','desc').onSnapshot(s=>{fins=s.docs.map(d=>({id:d.id,...d.data()}));renderFin()},()=>{});

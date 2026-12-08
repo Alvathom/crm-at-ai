@@ -70,6 +70,7 @@ i=s.index('\n<body>');s=s[:i]+'\n<body class="noai">'+s[i+7:]
 s=s.replace('.help details{','body.noai [data-tab=tAss],body.noai #tabJur,body.noai #jvFab,body.noai #consLinkBox,body.noai .docai,body.noai #lgReset.hide2{display:none!important}\n.help details{',1)
 s=s.replace("function jvFabSync(){","function jvFabSync(){if(document.body.classList.contains('noai')){$('#jvFab').classList.add('hide');return}",1)
 # sessão: sessionStorage -> não expira em 12h (o Supabase controla)
+s=s.replace("()=>{eqLoaded=true;flash('Não foi possível carregar a equipe.')}","()=>{eqLoaded=true;renderCRM();flash('Não foi possível conectar ao banco. Verifique a instalação.')}",1)
 s=s.replace('<small>CRM imobiliário</small>','<small>CRM A.T AI</small>',1)
 s=s.replace('<h2>CRM KEG Melo</h2>','<h2>CRM KEG Melo <small style="font-size:12px;opacity:.7;font-weight:600">· CRM A.T AI</small></h2>',1)
 open('/home/claude/crm-at-ai/template/index.html','w').write(s);print('ok',len(s))

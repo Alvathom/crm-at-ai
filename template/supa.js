@@ -50,6 +50,24 @@
     async sendReset(email){const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname+'#crm'});if(error)throw error},
     async changePassword(pw){const {error}=await sb.auth.updateUser({password:pw});if(error)throw error}
   };
+  /* IA (fase 2): conversa com a função "ai" do Supabase e roda as ferramentas aqui no aparelho */
+  async function sample(messages,o){o=o||{};const tools=o.tools||[];
+    const td=tools.map(x=>({name:x.name,description:x.description||'',input_schema:x.inputSchema||{type:'object',properties:{}}}));
+    const msgs=messages.map(m=>({role:m.role,content:m.content}));
+    for(let i=0;i<8;i++){
+      if(o.signal&&o.signal.aborted)throw Object.assign(new Error('cancelado'),{code:'aborted'});
+      const {data,error}=await sb.functions.invoke('ai',{body:{t:T,messages:msgs,tools:td}});
+      if(error){const st=error.context&&error.context.status;let m='';try{m=(await error.context.json()).erro}catch(e){}
+        console.error('CRMAT ia',st,m||error);throw Object.assign(new Error(m||'IA indisponível'),{code:st===429?'rate_limited':st===403?'not_granted':'ai_error'})}
+      const c=data.content||[];const uses=c.filter(b=>b.type==='tool_use');
+      if(data.stop_reason!=='tool_use'||!uses.length){const text=c.filter(b=>b.type==='text').map(b=>b.text).join('');o.onText&&o.onText({text});return {text}}
+      msgs.push({role:'assistant',content:c});
+      const res=[];for(const u of uses){const tl=tools.find(x=>x.name===u.name);let r;
+        try{r=tl?await tl.execute(u.input||{}):{erro:'ferramenta desconhecida'}}catch(e){r={erro:String(e&&e.message||e)}}
+        res.push({type:'tool_result',tool_use_id:u.id,content:(typeof r==='string'?r:JSON.stringify(r??null)).slice(0,20000)})}
+      msgs.push({role:'user',content:res})}
+    return {text:'Não consegui concluir a resposta. Tente perguntar de outro jeito.'}}
+  if(C.ai)document.body.classList.remove('noai');
   window.CRMAT={auth,assets,config:C};
-  window.claude={use:async n=>{if(!ok)return null;if(n==='db')return {collection};if(n==='assets')return uid?assets:assets;if(n==='downloads')return downloads;if(n==='user')return user;return null}};
+  window.claude={use:async n=>{if(!ok)return null;if(n==='db')return {collection};if(n==='assets')return uid?assets:assets;if(n==='downloads')return downloads;if(n==='user')return user;if(n==='sample')return C.ai?sample:null;return null}};
 })();

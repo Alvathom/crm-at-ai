@@ -26,3 +26,9 @@ Primeiro cliente: **KEG Melo Negócios Imobiliários** (pasta `keg-melo/`).
 
 ## Fase 2
 Agentes de IA (Java, jurídico, marketing, gestão) via função do Supabase com chave da Anthropic.
+
+## Fase 2 · Agentes de IA
+1. Rode `supabase/ia.sql` no SQL Editor (contador e limite de 300 pedidos/dia por pessoa).
+2. Crie uma chave em console.anthropic.com (com crédito) e cadastre em Supabase → Edge Functions → Secrets como `ANTHROPIC_API_KEY`. Opcional: `AI_MODEL`.
+3. Edge Functions → Deploy a new function → Via Editor → nome `ai` → cole `supabase/functions/ai/index.ts` → Deploy.
+4. No `config.js` do cliente, coloque `ai:true` e rode `python3 build.py <cliente>`.

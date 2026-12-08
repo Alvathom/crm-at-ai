@@ -1,4 +1,3 @@
--- CRM A.T AI · fase 2 (agentes de IA). Cole no SQL Editor e toque em Run.
 create table if not exists public.ai_uso (
   uid uuid not null, dia date not null default current_date, n int not null default 0,
   primary key (uid, dia)

@@ -112,7 +112,7 @@ html{scroll-padding-top:84px;scroll-behavior:smooth}.hide{display:none!important
 <section class="hero band" id="inicio">
   <div class="wrap">
     <div>
-      <span class="script">Realizando sonhos, construindo histórias.</span>
+      <span class="script">Transformando sonhos em lares e conquistas em histórias para toda a vida.</span>
       <h1>Sua casa nova em Osasco, com quem cuida de você do início ao fim</h1>
       <p>Compra, venda e locação com atendimento humanizado e personalizado. Especialista em Minha Casa Minha Vida na região de Santa Maria.</p>
       <div class="ctas">
@@ -1252,7 +1252,7 @@ function openImv(p){
 $('#genDesc').addEventListener('click',()=>{
   const tipo=$('#iTipo').value,fin=$('#iFin').value,b=$('#iBairro').value.trim(),c=$('#iCid').value.trim(),a=$('#iArea').value.trim(),q=$('#iQ').value.trim(),v=$('#iV').value.trim(),bn=$('#iB').value.trim(),am=$('#iAmen').value.split(',').map(s=>s.trim()).filter(Boolean);
   const partes=[a&&`${a} m²`,q&&`${q} dormitório${q==='1'?'':'s'}`,bn&&`${bn} banheiro${bn==='1'?'':'s'}`,v&&`${v} vaga${v==='1'?'':'s'} de garagem`].filter(Boolean);
-  $('#iDesc').value=`${tipo.toUpperCase()} ${fin==='Venda'?'À VENDA':'PARA ALUGAR'}${b?' – '+b.toUpperCase():''}${c?' | '+c.toUpperCase():''}\n\n${tipo}${partes.length?' com '+partes.join(', '):''}${$('#iMc').checked?'. Aceita Minha Casa Minha Vida':''}.${am.length?'\n\nDiferenciais e lazer:\n• '+am.join('\n• '):''}\n\nEntre em contato e agende sua visita!\nKEG Melo Negócios Imobiliários – Realizando sonhos, construindo histórias.`;
+  $('#iDesc').value=`${tipo.toUpperCase()} ${fin==='Venda'?'À VENDA':'PARA ALUGAR'}${b?' – '+b.toUpperCase():''}${c?' | '+c.toUpperCase():''}\n\n${tipo}${partes.length?' com '+partes.join(', '):''}${$('#iMc').checked?'. Aceita Minha Casa Minha Vida':''}.${am.length?'\n\nDiferenciais e lazer:\n• '+am.join('\n• '):''}\n\nEntre em contato e agende sua visita!\nKEG Melo Negócios Imobiliários – Transformando sonhos em lares e conquistas em histórias para toda a vida.`;
 });
 /* ---------- marca d'água em fotos e vídeos ---------- */
 let wmLogoP=null;
@@ -1674,7 +1674,7 @@ const MK_TOOLS=[
  {name:'gastos_com_marketing',description:'Quanto a imobiliária gastou com anúncios, portais e marketing por mês, da Contabilidade.',inputSchema:{type:'object',properties:{}},
   execute:()=>{const r={};fins.filter(f=>f.tipo==='despesa'&&/Anúncios|Marketing/.test(f.cat||'')).forEach(f=>{const m=ym(f.data);r[m]=(r[m]||0)+num(f.valor)});return r}}
 ];
-function mkSys(){const m=ME()||{};return `Você é o agente de MARKETING IMOBILIÁRIO da KEG Melo Negócios Imobiliários, um social media com anos de mercado imobiliário, direto e sem bajulação. Marca: KEG Melo, corretora Kelly Melo (CRECI 261224), imobiliária CRECI-J 054965-J, Osasco/SP, região Santa Maria; especialista em Minha Casa Minha Vida; slogan "Realizando sonhos, construindo histórias"; assinatura "Conte comigo!"; cores azul-marinho e dourado. WhatsApp: (11) 95398-7241. Quem pede: ${m.nome||'equipe'}. Hoje é ${fdate(today())}.
+function mkSys(){const m=ME()||{};return `Você é o agente de MARKETING IMOBILIÁRIO da KEG Melo Negócios Imobiliários, um social media com anos de mercado imobiliário, direto e sem bajulação. Marca: KEG Melo, corretora Kelly Melo (CRECI 261224), imobiliária CRECI-J 054965-J, Osasco/SP, região Santa Maria; especialista em Minha Casa Minha Vida; slogan "Transformando sonhos em lares e conquistas em histórias para toda a vida"; assinatura "Conte comigo!"; cores azul-marinho e dourado. WhatsApp: (11) 95398-7241. Quem pede: ${m.nome||'equipe'}. Hoje é ${fdate(today())}.
 Você cria: posts e legendas de Instagram e Facebook, roteiros de Reels e Stories (com cenas, texto na tela e fala), anúncios para Meta Ads (público, texto, título, chamada), textos para portais (ZAP, VivaReal, OLX), mensagens de WhatsApp e status, calendário de conteúdo, ideias de captação de imóveis e análise de onde investir.
 Regras:
 - Antes de falar de um imóvel, use buscar_imoveis e use só dados reais. Nunca invente preço, metragem ou diferencial; se faltar dado, diga o que falta.
@@ -1798,7 +1798,7 @@ const AI_TOOLS=[
   execute:()=>{const L=myLeads(),r={leads_por_etapa:Object.fromEntries(ST.map(s=>[s[1],L.filter(l=>l.status===s[0]).length])),leads_por_temperatura:Object.fromEntries(['Quente','Morno','Frio'].map(t=>[t,L.filter(l=>(l.temp||'Morno')===t&&!['fechado','perdido'].includes(l.status)).length])),retornos_atrasados:L.filter(l=>l.prox&&l.prox<=today()&&!['fechado','perdido'].includes(l.status)).length,imoveis_ativos:imoveis.filter(p=>(p.sit||'Disponível')==='Disponível').length,imoveis_parados_14_dias:staleList().map(p=>p.cod||p.tit),captacoes_em_andamento:myCaps().filter(c=>!['captado','descartado'].includes(c.status)).length};
    if(isMaster())r.equipe=equipe.map(m=>({nome:m.nome,papel:m.papel,ativo:m.ativo!==false,leads_ativos:leads.filter(l=>l.resp===m.id&&!['fechado','perdido'].includes(l.status)).length,fechamentos:leads.filter(l=>l.resp===m.id&&l.status==='fechado').length,captacoes:caps.filter(c=>c.capt===m.id&&c.status!=='descartado').length}));return r}}
 ];
-function aiSys(){const m=ME();return `Você é o assistente de IA do CRM da KEG Melo Negócios Imobiliários (corretora Kelly Melo, CRECI 261224, Osasco – região Santa Maria; slogan "Realizando sonhos, construindo histórias"; "Conte comigo!"). Hoje é ${fdate(today())}. Quem está falando com você: ${m.nome} (${isMaster()?'master, vê toda a equipe':'corretor, vê os próprios leads e os sem responsável'}).
+function aiSys(){const m=ME();return `Você é o assistente de IA do CRM da KEG Melo Negócios Imobiliários (corretora Kelly Melo, CRECI 261224, Osasco – região Santa Maria; slogan "Transformando sonhos em lares e conquistas em histórias para toda a vida"; "Conte comigo!"). Hoje é ${fdate(today())}. Quem está falando com você: ${m.nome} (${isMaster()?'master, vê toda a equipe':'corretor, vê os próprios leads e os sem responsável'}).
 Regras: responda em português do Brasil, de forma curta e prática, pensando no celular. Use as ferramentas para consultar imóveis, leads, captações e números antes de afirmar qualquer dado; nunca invente imóveis, preços, clientes ou condições. Se algo não estiver no CRM, diga isso. Ao escrever mensagens de WhatsApp ou anúncios, use só os dados do CRM, assine como ${m.nome} da KEG Melo e não prometa aprovação de financiamento, subsídio ou valores que não estejam registrados. Você não altera dados do CRM: quando a pessoa pedir uma mudança, explique onde clicar para fazer. Use **negrito** com moderação e listas curtas.`}
 function aiReady(on){$('#aiTag').textContent=on?'IA Claude ligada · usa a sua conta do Claude':'Busca automática (IA indisponível neste acesso)';$('#cinT').placeholder=on?'Pergunte qualquer coisa sobre leads, imóveis ou captações':'Ex.: casa em Osasco até 400 mil'}
 async function askAI(t){

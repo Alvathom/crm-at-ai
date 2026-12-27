@@ -1,0 +1,51 @@
+// node testes/whatsapp.test.mjs  (precisa de: npm i @electric-sql/pglite) · banco Postgres de verdade, em memória; Meta simulada
+import { createRequire } from "node:module"; import { readFileSync } from "node:fs"; import { createHmac } from "node:crypto";
+const { PGlite } = createRequire(process.env.PGL || import.meta.url)("@electric-sql/pglite");
+import { tratar, lerFormulario } from "../supabase/functions/whatsapp/nucleo.js";
+const raiz = new URL("..", import.meta.url), ler = (f) => readFileSync(new URL(f, raiz), "utf8"), MSG = JSON.parse(ler("testes/mensagens-site.json"));
+const db = new PGlite(); let ok = 0, n = 0; const t = (nome, c, x = "") => { n++; if (c) ok++; console.log(c ? "OK " : "FALHOU", nome, c ? "" : JSON.stringify(x)); };
+await db.exec(`create role anon; create role authenticated; create role service_role bypassrls; create schema auth; create table auth.users(id uuid primary key);
+ create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('app.uid',true),'')::uuid $$; grant usage on schema auth,public to anon,authenticated,service_role;
+ create schema storage; create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint); create table storage.objects(bucket_id text,name text);`);
+await db.exec(ler("supabase/schema.sql")); await db.exec(ler("supabase/whatsapp.sql")); await db.exec(ler("supabase/whatsapp.sql"));
+const U = { ana: "00000000-0000-0000-0000-000000000001", outro: "00000000-0000-0000-0000-000000000002", cor: "00000000-0000-0000-0000-000000000003" };
+await db.exec(`grant all on public.docs to service_role; insert into auth.users values('${U.ana}'),('${U.outro}'),('${U.cor}'); insert into members(uid,tenant,papel) values('${U.ana}','teste','master'),('${U.outro}','vizinha','master'),('${U.cor}','teste','corretor');
+ insert into wa_canais values('111','teste','T',true),('222','vizinha','V',true); insert into docs(tenant,col,id,data) values('teste','imoveis','im1','{"cod":"KG-104"}');`);
+const como = async (papel, uid, f) => { await db.exec(`set role ${papel}; select set_config('app.uid','${uid || ""}',false)`); try { return await f(); } finally { await db.exec("reset role"); } };
+const call = async (nome, a) => { const k = Object.keys(a); return (await db.query(`select ${nome}(${k.map((x, i) => `${x} => $${i + 1}`)}) r`, k.map((x) => a[x]))).rows[0].r; };
+let queda = false, enviados = []; let recusa = false;
+const dep = { env: { META_APP_SECRET: "seg", WA_VERIFY_TOKEN: "vt", WA_TOKEN: "tk" },
+  rpc: (nm, a) => { if (queda) throw new Error("x"); return como("service_role", "", () => call(nm, a)); }, rpcPessoa: (au, nm, a) => como(au === "Bearer anon" ? "anon" : "authenticated", U[au.slice(7)], () => call(nm, a)),
+  buscar: async (u, o) => { enviados.push([u, JSON.parse(o.body)]); return recusa ? new Response('{"error":{"code":131047}}', { status: 400 }) : new Response(JSON.stringify({ messages: [{ id: "out" + enviados.length }] })); } };
+const meta = (v, seg = "seg", canal = "111") => { const c = JSON.stringify({ entry: [{ changes: [{ field: "messages", value: { metadata: { phone_number_id: canal }, ...v } }] }] }); return tratar(new Request("https://x/", { method: "POST", body: c, headers: { "x-hub-signature-256": "sha256=" + createHmac("sha256", seg).update(c).digest("hex") } }), dep); };
+let sq = 0; const msg = (body, from = "551190000001", o = {}) => ({ contacts: [{ wa_id: from, profile: { name: "Fulana Zap" } }], messages: [{ id: o.id || "in" + ++sq, from, timestamp: String(o.ts || Math.floor(Date.now() / 1000)), type: "text", text: { body } }] });
+const docs = async (c, te = "teste") => (await db.query("select data from docs where tenant=$1 and col=$2 order by created_at", [te, c])).rows.map((r) => r.data);
+const envia = (quem, b) => tratar(new Request("https://x/", { method: "POST", body: JSON.stringify({ t: "teste", chave: "1190000001", texto: "Oi!", ...b }), headers: quem ? { authorization: "Bearer " + quem } : {} }), dep);
+const get = (q) => tratar(new Request("https://x/?" + q), dep);
+t("Meta confirma o endereço com o token certo", await (await get("hub.mode=subscribe&hub.challenge=77&hub.verify_token=vt")).text() === "77"); t("token errado é recusado", (await get("hub.mode=subscribe&hub.challenge=77&hub.verify_token=no")).status === 403);
+t("assinatura falsa é recusada", (await meta(msg("oi"), "errado")).status === 401 && (await docs("leads")).length === 0);
+{ const d2 = { ...dep, env: {} }; const c = "{}"; t("sem segredo cadastrado, recusa tudo", (await tratar(new Request("https://x/", { method: "POST", body: c, headers: { "x-hub-signature-256": "sha256=" + createHmac("sha256", "").update(c).digest("hex") } }), d2)).status === 401); }
+await meta(msg(MSG.visita, "551190000001", { id: "v1" })); let l = await docs("leads");
+t("visita do site vira lead sozinha", l.length === 1 && l[0].status === "visita" && l[0].prox === "2027-01-15" && l[0].hora === "10:30" && l[0].imv === "im1" && l[0].orig === "Site", l); t("guarda LGPD; ofertas Não", l[0].aceiteVersao === "v1 12/12/2026" && l[0].ofertas === "Não");
+await meta(msg(MSG.visita, "551190000001", { id: "v1" })); l = await docs("leads"); t("aviso repetido da Meta não duplica", l.length === 1 && l[0].hist.length === 1);
+await meta(msg(MSG.credito.replace("pelo WhatsApp: Não", "pelo WhatsApp: Sim"))); l = await docs("leads"); t("mesmo cliente (com e sem o 9) só atualiza", l.length === 1 && l[0].ofertas === "Sim" && l[0].status === "visita" && /Renda/.test(l[0].obs) && l[0].hist.length === 2, l);
+await meta(msg("Bom dia, tudo bem?")); l = await docs("leads"); t("conversa comum não mexe no cadastro", l.length === 1 && l[0].ofertas === "Sim" && l[0].hist.length === 2);
+await meta(msg("SAIR")); l = await docs("leads"); t("SAIR desliga as ofertas", l[0].ofertas === "Não");
+await meta(msg("Oi, tem casa?", "5511911112222")); l = await docs("leads"); t("contato novo vira lead em Novo, sem ofertas", l.length === 2 && l[1].status === "novo" && l[1].nome === "Fulana Zap" && l[1].ofertas === "Não");
+await meta(msg(MSG.avaliacao)); const k = await docs("captacoes"); t("avaliação vira captação", k.length === 1 && k[0].bairro === "Rochdale" && k[0].ped === 300000 && k[0].fin === "Venda", k); t("contato do site é lido", lerFormulario(MSG.contato).obs === "Quero 2 quartos\ncom vaga");
+await meta(msg("oi", "5511933334444"), "seg", "999"); t("número desconhecido é ignorado", (await docs("leads")).length === 2);
+queda = true; const q1 = await meta(msg("Oi", "5511955556666", { id: "z" })); queda = false; await meta(msg("Oi", "5511955556666", { id: "z" })); t("banco caiu: pede reenvio e depois entra", q1.status === 500 && (await docs("leads")).length === 3);
+let r = await envia("cor"); t("equipe responde", r.status === 200 && enviados[0][1].to === "551190000001" && enviados[0][0].includes("/111/")); t("sem login não envia", (await envia("")).status === 401 && (await envia("anon")).status >= 400 && enviados.length === 1);
+r = await envia("outro"); t("outra imobiliária não envia por esta", r.status === 403 && enviados.length === 1);
+await meta({ statuses: [{ id: "out1", status: "read" }] }); await meta({ statuses: [{ id: "out1", status: "delivered" }] }); t("situação só avança", (await db.query("select status from wa_mensagens where wamid='out1'")).rows[0].status === "lida");
+await meta({ statuses: [{ id: "out2", status: "delivered" }] }); await envia("ana"); t("situação que chega antes não se perde", (await db.query("select status from wa_mensagens where wamid='out2'")).rows[0].status === "entregue");
+recusa = true; r = await envia("ana"); recusa = false; t("recusa da Meta aparece", r.status === 502 && /131047/.test((await r.json()).erro));
+await meta(msg("oi antigo", "5511977778888", { ts: Math.floor(Date.now() / 1000) - 90000 })); const e0 = enviados.length; r = await envia("ana", { chave: "1177778888" }); t("fora das 24h não envia", r.status === 409 && enviados.length === e0);
+await envia("ana", { chave: "1111112222" }); l = await docs("leads"); t("ao responder, lead vai para Em atendimento", l.find((x) => x.wa === "5511911112222").status === "contato");
+const conta = (p, u) => como(p, u, async () => (await db.query("select count(*)::int c from wa_mensagens")).rows[0].c).catch(() => "negado");
+t("equipe lê só as próprias conversas", await conta("authenticated", U.ana) > 5 && await conta("authenticated", U.outro) === 0); t("público não lê conversas", await conta("anon") === "negado");
+const nega = async (p, u, s) => { try { await como(p, u, () => db.query(s)); return false; } catch { return true; } };
+t("equipe não forja mensagem", await nega("authenticated", U.ana, "insert into wa_mensagens(tenant,wamid,chave,tel,dir) values('teste','f','1','1','in')") && await nega("authenticated", U.ana, "select wa_status('111','out1','falhou','')") && await nega("anon", "", "select wa_receber('111','{}','leads','{}','{}','',true)"));
+t("corretor não apaga conversa", await nega("authenticated", U.cor, "select wa_apagar('teste','1190000001')")); await como("authenticated", U.ana, () => db.query("select wa_apagar('teste','1190000001')")); t("master apaga (LGPD)", (await db.query("select count(*)::int c from wa_mensagens where chave='1190000001'")).rows[0].c === 0);
+t("corpo gigante é recusado", (await tratar(new Request("https://x/", { method: "POST", body: "x".repeat(3 * 1024 * 1024 + 1), headers: { "x-hub-signature-256": "sha256=0" } }), dep)).status === 413);
+console.log(ok, "de", n); process.exit(ok === n ? 0 : 1);

@@ -68,6 +68,11 @@
       msgs.push({role:'user',content:res})}
     return {text:'Não consegui concluir a resposta. Tente perguntar de outro jeito.'}}
   if(C.ai)document.body.classList.remove('noai');
-  window.CRMAT={auth,assets,config:C};
+  /* WhatsApp: lê direto do banco (só a equipe) e envia pela função "whatsapp" */
+  const wa={async listar(){const {data,error}=await sb.from('wa_mensagens').select('chave,tel,nome,dir,texto,status,erro,em').eq('tenant',T).order('em',{ascending:false}).limit(1000);if(error)throw error;return (data||[]).reverse()},
+    async enviar(chave,texto){const {data,error}=await sb.functions.invoke('whatsapp',{body:{t:T,chave,texto}});if(error){let m='';try{m=(await error.context.json()).erro}catch(e){}throw new Error(m||'Não foi possível enviar. Confira no WhatsApp antes de tentar de novo.')}return data},
+    async apagar(chave){const {error}=await sb.rpc('wa_apagar',{t:T,p_chave:chave});if(error)throw error},
+    ouvir(f){if(sb)sb.channel('wa-'+T).on('postgres_changes',{event:'*',schema:'public',table:'wa_mensagens',filter:'tenant=eq.'+T},f).subscribe()}};
+  window.CRMAT={auth,assets,wa,config:C};
   window.claude={use:async n=>{if(!ok)return null;if(n==='db')return {collection};if(n==='assets')return uid?assets:assets;if(n==='downloads')return downloads;if(n==='user')return user;if(n==='sample')return C.ai?sample:null;return null}};
 })();

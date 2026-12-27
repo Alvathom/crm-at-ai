@@ -35,12 +35,12 @@ drop policy if exists wa_msg_read on public.wa_mensagens;
 create policy wa_msg_read on public.wa_mensagens for select to authenticated using (crm_is_member(tenant));
 
 -- No Brasil o WhatsApp às vezes informa o celular sem o 9. DDD + 8 últimos dígitos resolve.
-create or replace function public.wa_chave(t text) returns text language sql immutable as $$
+create or replace function public.wa_chave(t text) returns text language sql immutable set search_path = '' as $$
   select case when length(d) between 10 and 11 then left(d,2)||right(d,8) else d end from
   (select case when length(x) in (12,13) and left(x,2)='55' then substr(x,3) else x end d
      from (select regexp_replace(coalesce(t,''),'\D','','g') x) a) b
 $$;
-create or replace function public.wa_ordem(s text) returns int language sql immutable as $$
+create or replace function public.wa_ordem(s text) returns int language sql immutable set search_path = '' as $$
   select case s when 'enviada' then 1 when 'entregue' then 2 when 'lida' then 3 when 'falhou' then 4 else 0 end
 $$;
 
